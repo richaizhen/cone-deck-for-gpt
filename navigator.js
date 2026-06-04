@@ -255,7 +255,7 @@
               </div>
             </div>
             <div id="cn-list"></div>
-            <div id="cn-footer"><span id="cn-brand">Cone Deck for GPT</span></div>
+            <div id="cn-footer"><a id="cn-brand" href="https://conelab.ai" target="_blank" rel="noopener noreferrer">Made by conelab.ai</a></div>
           </div>
           <div id="cn-collapsed">
             <button id="cn-expand" title="Expand">»</button>
@@ -266,6 +266,7 @@
 
         document.getElementById('cn-toggle')?.addEventListener('click', () => setCollapsed(true));
         document.getElementById('cn-expand')?.addEventListener('click', () => setCollapsed(false));
+        document.getElementById('cn-brand')?.addEventListener('click', (event) => event.stopPropagation());
 
         const searchInput = document.getElementById('cn-search');
         const searchClear = document.getElementById('cn-search-clear');

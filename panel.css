@@ -17,7 +17,7 @@
   --cn-scrollbar: rgba(255,255,255,0.12);
   --cn-dot-bg: rgba(255,255,255,0.18);
   --cn-dot-active: #19c37d;
-  --cn-brand-color: #19c37d;
+  --cn-brand-color: #8e8ea0;
   --cn-btn-hover: rgba(255,255,255,0.07);
   --cn-accent: #19c37d;
   --cn-accent-hover: #0dab6c;
@@ -289,6 +289,13 @@
   font-size: 11px;
   color: var(--cn-brand-color);
   letter-spacing: 0.05em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+#cn-brand:hover {
+  color: var(--cn-accent);
+  text-decoration: underline;
 }
 
 .cn-highlight {
@@ -368,6 +375,7 @@
 
 .cd-folders-wrap {
   flex: 1;
+  min-height: 0; /* let this flex child actually scroll instead of overflowing (and being clipped) when there are many folders */
   overflow-y: auto;
   padding: 4px 0 6px;
   scrollbar-width: thin;
@@ -394,6 +402,8 @@
   background: var(--cd-folder-item-bg);
   border: 1px solid var(--cn-border);
   overflow: hidden;
+  /* keep each card at natural height when there are many folders, so .cd-folders-wrap scrolls instead of squishing the cards */
+  flex-shrink: 0;
 }
 .cd-folder-section + .cd-folder-section { margin-top: 4px; }
 
@@ -681,7 +691,8 @@
   border: 1px solid var(--cn-border);
   border-radius: 9px;
   box-shadow: var(--cn-shadow);
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
   font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
   font-size: 13px;
   user-select: none;

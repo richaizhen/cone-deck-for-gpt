@@ -26,6 +26,8 @@
       let healthTimer = null;
       let unlistenRoute = null;
       let sidebarDropBinding = null;
+      let menuAnchorX = 0;
+      let menuAnchorY = 0;
       let uiState = {
         newFolderOpen: false,
         newFolderConversationId: '',
@@ -44,7 +46,13 @@
         isChatGPTConversationHref,
         debounce
       } = appInstance.utils;
-      const debouncedRefresh = debounce(() => scheduleRender(), 180);
+      const debouncedRefresh = debounce(() => {
+        // While an inline folder input is open, don't let host (ChatGPT) DOM churn
+        // trigger a re-render: rebuilding the organizer would destroy and then re-focus
+        // the input a frame later, and in that gap ChatGPT steals focus to its composer.
+        if (uiState.newFolderOpen || uiState.editingFolderId) return;
+        scheduleRender();
+      }, 180);
       const debouncedPassivePersist = debounce(() => persistState(), 500);
 
       function getDefaultState() {
@@ -227,6 +235,7 @@
                 const isOpen = folderGroup.classList.contains('is-open');
                 folderToggleBtn.classList.toggle('is-open', isOpen);
                 syncMenuToggleArrow(folderToggleBtn, isOpen);
+                positionMenu();
               });
               menu.appendChild(folderToggleBtn);
               state.folders.forEach((folder) => {
@@ -278,14 +287,34 @@
         }
 
         menu.classList.add('is-visible');
-        menu.style.left = `${x}px`;
-        menu.style.top = `${y}px`;
+        menuAnchorX = x;
+        menuAnchorY = y;
+        positionMenu();
+      }
 
+      // Position the context menu inside the viewport. Re-runnable: the folder
+      // sub-list expands/collapses after the menu is shown, changing its height,
+      // so this is called again on toggle. When the menu is taller than the
+      // viewport it pins to the top margin and scrolls internally (overflow-y in
+      // CSS); otherwise it shifts up so the whole menu stays on screen.
+      function positionMenu() {
+        const menu = document.getElementById(MENU_ID);
+        if (!menu) return;
+        const margin = 12;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        menu.style.maxHeight = '';
         const rect = menu.getBoundingClientRect();
-        const clampedLeft = Math.min(Math.max(12, x), Math.max(12, window.innerWidth - rect.width - 12));
-        const clampedTop = Math.min(Math.max(12, y), Math.max(12, window.innerHeight - rect.height - 12));
-        menu.style.left = `${clampedLeft}px`;
-        menu.style.top = `${clampedTop}px`;
+        const left = Math.min(Math.max(margin, menuAnchorX), Math.max(margin, vw - rect.width - margin));
+        let top;
+        if (rect.height >= vh - margin * 2) {
+          top = margin;
+          menu.style.maxHeight = `${vh - margin * 2}px`;
+        } else {
+          top = Math.min(Math.max(margin, menuAnchorY), Math.max(margin, vh - rect.height - margin));
+        }
+        menu.style.left = `${left}px`;
+        menu.style.top = `${top}px`;
       }
 
       function createDivider() {
