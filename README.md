@@ -17,6 +17,7 @@ Everything runs locally in your browser. No accounts, no servers, no tracking.
 - Jump to any message you sent in a long conversation — click an entry or a dot.
 - **Search** to filter your messages.
 - A compact **minimap of dots** when collapsed.
+- Markers for the **images / videos / files you uploaded** (`Image upload`, `Video upload`, `Attachment`) so you can jump straight to them.
 - **Light / System / Dark** themes.
 
 ### Folder organizer (ChatGPT's left sidebar)

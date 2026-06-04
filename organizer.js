@@ -666,6 +666,8 @@
         });
         input.addEventListener('keydown', (event) => {
           event.stopPropagation();
+          // while the IME is composing, Enter/Esc confirm or cancel the candidate and must not trigger submit or cancel
+          if (event.isComposing || event.keyCode === 229) return;
           if (event.key === 'Enter') {
             event.preventDefault();
             commit();
@@ -711,6 +713,8 @@
         });
         input.addEventListener('keydown', (event) => {
           event.stopPropagation();
+          // while the IME is composing, Enter/Esc confirm or cancel the candidate and must not trigger submit or cancel
+          if (event.isComposing || event.keyCode === 229) return;
           if (event.key === 'Enter') {
             event.preventDefault();
             commitRenameFolder(folderId, input.value);

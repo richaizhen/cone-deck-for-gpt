@@ -147,15 +147,81 @@
         return id;
       }
 
+      // Collect navigator entries: the user's text messages + attachment groups (images / videos / other files), in DOM order.
+      // On ChatGPT a user turn ([data-message-author-role="user"]) holds the typed text in .whitespace-pre-wrap,
+      // uploaded images as <img alt="name.ext"> (wrapper marked group/message-image), and other uploads (video / pdf /
+      // doc …) as file tiles marked group/file-tile. Detected separately, then grouped by "consecutive same kind" into
+      // one Image upload ×N / Video upload ×N / Attachment ×N, so mixed kinds aren't merged and mislabeled.
+      function collectEntries() {
+        const IMG_EXT = /^(png|jpe?g|webp|gif|svg|bmp|heic|heif|avif)$/i;
+        const VID_EXT = /^(mp4|mov|webm|m4v|avi|mkv|ogv)$/i;
+        const extOfName = (name) => {
+          const m = cleanText(name || '').match(/\.([a-z0-9]+)$/i);
+          return m ? m[1].toLowerCase() : '';
+        };
+        const usable = (el) => el && !el.closest('#cn-panel') && !el.closest('#cd-organizer-root');
+
+        const markers = [];
+        getMessageElements().forEach((turn) => {
+          if (!usable(turn)) return;
+          // the typed text only (excludes attachment tiles / image alts)
+          const textEl = turn.querySelector('.whitespace-pre-wrap');
+          if (textEl && usable(textEl)) {
+            markers.push({ el: textEl, type: 'text' });
+          } else if (!turn.querySelector('img') && !turn.querySelector('[class~="group/file-tile"]')) {
+            // text turn whose text isn't in .whitespace-pre-wrap (and has no attachments): fall back to the turn
+            markers.push({ el: turn, type: 'text' });
+          }
+          // uploaded images: <img> with an image-extension filename alt
+          turn.querySelectorAll('img').forEach((img) => {
+            if (!usable(img)) return;
+            const ext = extOfName(img.getAttribute('alt') || '');
+            if (ext && IMG_EXT.test(ext)) markers.push({ el: img, type: 'attach', kind: 'image' });
+          });
+          // other uploads (video / pdf / doc …): file tiles
+          turn.querySelectorAll('[class~="group/file-tile"]').forEach((tile) => {
+            if (!usable(tile)) return;
+            const nameEl = tile.querySelector('.truncate.font-semibold') || tile;
+            const ext = extOfName(nameEl.textContent || '');
+            const kind = VID_EXT.test(ext) ? 'video' : IMG_EXT.test(ext) ? 'image' : 'file';
+            markers.push({ el: tile, type: 'attach', kind });
+          });
+        });
+
+        markers.sort((a, b) =>
+          (a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING) ? -1 : 1);
+
+        const entries = [];
+        let i = 0;
+        while (i < markers.length) {
+          const marker = markers[i];
+          if (marker.type === 'text') {
+            const text = extractMessageText(marker.el);
+            if (text) entries.push({ el: marker.el, text });
+            i += 1;
+            continue;
+          }
+          const kind = marker.kind;
+          let count = 0;
+          while (i < markers.length && markers[i].type === 'attach' && markers[i].kind === kind) {
+            count += 1;
+            i += 1;
+          }
+          const base = kind === 'image' ? 'Image upload' : kind === 'video' ? 'Video upload' : 'Attachment';
+          entries.push({ el: marker.el, text: count > 1 ? `${base} ×${count}` : base });
+        }
+        return entries;
+      }
+
       function scanMessages() {
         const previousCache = messageCache.slice();
         const usedIds = new Set();
-        const nextCache = getMessageElements()
-          .map((el, index) => {
-            const text = extractMessageText(el);
+        const nextCache = collectEntries()
+          .map((entry, index) => {
+            const text = entry.text;
             if (!text) return null;
-            const id = assignRecordId(el, index, text, previousCache, usedIds);
-            return { id, text, el };
+            const id = assignRecordId(entry.el, index, text, previousCache, usedIds);
+            return { id, text, el: entry.el };
           })
           .filter(Boolean);
 
@@ -408,9 +474,44 @@
         if (!target) return;
 
         const flash = (el) => {
-          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          let cancelled = false;
+          const stop = () => { cancelled = true; };
+          const teardown = () => ['wheel', 'touchstart', 'keydown'].forEach((ev) => window.removeEventListener(ev, stop));
+          // as soon as the user actively scrolls or presses a key, stop auto-centering so we don't yank them back
+          ['wheel', 'touchstart', 'keydown'].forEach((ev) => window.addEventListener(ev, stop, { once: true, passive: true }));
+          // find the target's scroll viewport, used to tell whether it's centered
+          let viewport = el.parentElement;
+          while (viewport && viewport !== document.body) {
+            const st = getComputedStyle(viewport);
+            if ((st.overflowY === 'auto' || st.overflowY === 'scroll') && viewport.clientHeight > 0) break;
+            viewport = viewport.parentElement;
+          }
+          const viewportCenter = () => (viewport && viewport !== document.body)
+            ? (viewport.getBoundingClientRect().top + viewport.clientHeight / 2)
+            : (window.innerHeight / 2);
+          try { el.scrollIntoView({ block: 'center' }); } catch (e) {}
           el.classList.add('cn-highlight');
           setTimeout(() => el.classList.remove('cn-highlight'), 1400);
+          // in long chats, lazy-loading/virtualization keeps changing the heights above after the jump, making the target drift.
+          // each frame, check whether the target is off the viewport center and re-center if so; stop after ~15 stable frames, a ~4s cap, or a user scroll.
+          let stable = 0;
+          let frames = 0;
+          const tick = () => {
+            if (cancelled) { teardown(); return; }
+            const r = el.getBoundingClientRect();
+            if (Math.abs((r.top + r.height / 2) - viewportCenter()) > 2) {
+              try { el.scrollIntoView({ block: 'center' }); } catch (e) {}
+              stable = 0;
+            } else {
+              stable += 1;
+            }
+            frames += 1;
+            if (stable >= 15 || frames >= 240) { teardown(); return; }
+            requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+          const img = el.tagName === 'IMG' ? el : (el.querySelector && el.querySelector('img'));
+          if (img && !img.complete) img.addEventListener('load', () => { stable = 0; }, { once: true });
         };
 
         const directEl = (target.el && document.contains(target.el)) ? target.el : tryResolveElementById(target.id);
