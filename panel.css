@@ -311,22 +311,16 @@
 
 /* ── Organizer — compact style ───────────────────────────── */
 #cd-organizer-root {
+  /* Not pinned: the module sits above Recents in the sidebar's normal flow and
+     scrolls together with the rest of the sidebar (no sticky, no inner scroll). */
   font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
   font-size: 12px;
   user-select: none;
   background: var(--cn-bg);
-  border-bottom: 1px solid var(--cn-border);
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  max-height: 60vh;
-  overflow: hidden;
   display: flex;
   flex-direction: column;
   margin: 0;
   padding: 0;
-  border-radius: 0;
-  box-shadow: none;
   border: none;
   border-bottom: 1px solid var(--cn-border);
   width: auto;
@@ -374,12 +368,8 @@
 .cd-org-add:hover { color: var(--cn-accent); background: var(--cn-item-hover); }
 
 .cd-folders-wrap {
-  flex: 1;
-  min-height: 0; /* let this flex child actually scroll instead of overflowing (and being clipped) when there are many folders */
-  overflow-y: auto;
+  /* Natural height: all folders lay out fully and scroll with the sidebar (no inner scroll), so nothing is clipped. */
   padding: 4px 0 6px;
-  scrollbar-width: thin;
-  scrollbar-color: var(--cn-scrollbar) transparent;
   display: flex;
   flex-direction: column;
   gap: 0;

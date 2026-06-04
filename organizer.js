@@ -837,9 +837,16 @@
         const preferredParent = listRoot && sidebarRoot.contains(listRoot) ? listRoot : null;
         const mountParent = preferredParent
           || (firstRow?.parentElement && sidebarRoot.contains(firstRow.parentElement) ? firstRow.parentElement : sidebarRoot);
-        const insertionPoint = findInsertionChild(mountParent, firstRow) || mountParent?.firstElementChild || null;
+        // Mount in the sidebar's scroll container, right before the section that holds the first chat
+        // (the "Recents" group) — so Folders sits directly above Recents and below all native features,
+        // and scrolls together with the rest of the sidebar.
+        const scrollContainer = findScrollableAncestor(anchors[0], sidebarRoot) || listRoot || sidebarRoot;
+        const insertionPoint = findInsertionChild(scrollContainer, firstRow)
+          || findInsertionChild(mountParent, firstRow)
+          || scrollContainer.firstElementChild
+          || null;
 
-        sidebarMount = { sidebarRoot, listRoot, anchors, mountParent, insertionPoint };
+        sidebarMount = { sidebarRoot, listRoot, anchors, mountParent, scrollContainer, insertionPoint };
         const nextSignature = buildSidebarSignature(sidebarMount);
         if (currentSidebarSignature && nextSignature !== currentSidebarSignature) {
           removeOrganizerRoot();
@@ -921,8 +928,10 @@
         const mount = sidebarMount || resolveSidebarMount();
         if (!mount?.sidebarRoot) return null;
 
-        const parent = mount.mountParent || mount.listRoot || mount.sidebarRoot;
-        const insertionPoint = mount.insertionPoint || parent.firstElementChild || null;
+        const parent = mount.scrollContainer || mount.mountParent || mount.listRoot || mount.sidebarRoot;
+        const insertionPoint = (mount.insertionPoint && parent.contains(mount.insertionPoint))
+          ? mount.insertionPoint
+          : (parent.firstElementChild || null);
 
         let organizer = getOrganizerRoot();
         if (!organizer) {
