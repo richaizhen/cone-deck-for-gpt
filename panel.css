@@ -313,6 +313,9 @@
 #cd-organizer-root {
   /* Not pinned: the module sits above Recents in the sidebar's normal flow and
      scrolls together with the rest of the sidebar (no sticky, no inner scroll). */
+  /* Paint/layout containment: isolate the folder cards so scrolling the sidebar doesn't repaint/relayout
+     the whole module each frame (restores the isolation the old overflow:hidden island used to provide). */
+  contain: content;
   font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
   font-size: 12px;
   user-select: none;

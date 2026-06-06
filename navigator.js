@@ -10,6 +10,7 @@
       let isCollapsed = false;
       let activeIndex = -1;
       let messageCache = [];
+      let messageRegistry = new Map(); // id -> {id,text,el,turn,sub}; accumulates across scans within a route (ChatGPT virtualizes long chats); cleared on route change
       let searchQuery = '';
       let boundScrollTarget = null;
       let unlistenRoute = null;
@@ -19,7 +20,7 @@
       let isSettling = false;
       const pendingWaitTimers = new Set();
 
-      const { debounce, truncate, cleanText, createEl, uid } = appInstance.utils;
+      const { debounce, truncate, cleanText, createEl } = appInstance.utils;
       const debouncedRefresh = debounce(() => {
         if (isSettling) return;
         refreshNavigator({ preserveActive: true });
@@ -120,33 +121,6 @@
         return best || document.scrollingElement || document.documentElement;
       }
 
-      function assignRecordId(el, index, text, previousCache, usedIds) {
-        const existing = el.dataset.cnMsgId;
-        if (existing && !usedIds.has(existing)) {
-          usedIds.add(existing);
-          return existing;
-        }
-
-        const previousAtIndex = previousCache[index];
-        if (previousAtIndex && previousAtIndex.text === text && !usedIds.has(previousAtIndex.id)) {
-          el.dataset.cnMsgId = previousAtIndex.id;
-          usedIds.add(previousAtIndex.id);
-          return previousAtIndex.id;
-        }
-
-        const fallback = previousCache.find((item) => item.text === text && !usedIds.has(item.id));
-        if (fallback) {
-          el.dataset.cnMsgId = fallback.id;
-          usedIds.add(fallback.id);
-          return fallback.id;
-        }
-
-        const id = uid('msg');
-        el.dataset.cnMsgId = id;
-        usedIds.add(id);
-        return id;
-      }
-
       // Collect navigator entries: the user's text messages + attachment groups (images / videos / other files), in DOM order.
       // On ChatGPT a user turn ([data-message-author-role="user"]) holds the typed text in .whitespace-pre-wrap,
       // uploaded images as <img alt="name.ext"> (wrapper marked group/message-image), and other uploads (video / pdf /
@@ -210,25 +184,44 @@
           const base = kind === 'image' ? 'Image upload' : kind === 'video' ? 'Video upload' : 'Attachment';
           entries.push({ el: marker.el, text: count > 1 ? `${base} ×${count}` : base });
         }
+
+        // Tag each entry with its conversation turn number (stable + unique per conversation) and its order
+        // within that turn, so the accumulated list stays correctly ordered as ChatGPT virtualizes messages
+        // in and out of the DOM on scroll.
+        const subByTurn = {};
+        entries.forEach((entry) => {
+          const turnEl = entry.el.closest && entry.el.closest('[data-testid^="conversation-turn-"]');
+          const m = turnEl && (turnEl.getAttribute('data-testid') || '').match(/conversation-turn-(\d+)/);
+          entry.turn = m ? parseInt(m[1], 10) : Number.MAX_SAFE_INTEGER;
+          subByTurn[entry.turn] = subByTurn[entry.turn] || 0;
+          entry.sub = subByTurn[entry.turn]++;
+        });
         return entries;
       }
 
       function scanMessages() {
-        const previousCache = messageCache.slice();
-        const usedIds = new Set();
-        const nextCache = collectEntries()
-          .map((entry, index) => {
-            const text = entry.text;
-            if (!text) return null;
-            const id = assignRecordId(entry.el, index, text, previousCache, usedIds);
-            return { id, text, el: entry.el };
-          })
-          .filter(Boolean);
+        // Accumulate: merge whatever is currently rendered into a persistent registry keyed by a stable
+        // per-conversation id (turn number + intra-turn index). ChatGPT renders only a window of messages
+        // and only on real scroll, so as the user scrolls through the chat the registry fills up and never
+        // loses entries; the displayed list is the registry sorted into conversation order.
+        let changed = false;
+        collectEntries().forEach((entry) => {
+          if (!entry.text) return;
+          const id = `t${entry.turn}_${entry.sub}`;
+          if (entry.el) entry.el.dataset.cnMsgId = id;
+          const existing = messageRegistry.get(id);
+          if (!existing) {
+            messageRegistry.set(id, { id, text: entry.text, el: entry.el, turn: entry.turn, sub: entry.sub });
+            changed = true;
+          } else {
+            existing.el = entry.el || existing.el;
+            if (existing.text !== entry.text) { existing.text = entry.text; changed = true; }
+          }
+        });
 
-        const changed = nextCache.length !== previousCache.length
-          || nextCache.some((item, index) => item.id !== previousCache[index]?.id || item.text !== previousCache[index]?.text);
-
-        messageCache = nextCache;
+        const sorted = Array.from(messageRegistry.values()).sort((a, b) => (a.turn - b.turn) || (a.sub - b.sub));
+        if (sorted.length !== messageCache.length) changed = true;
+        messageCache = sorted;
         return changed;
       }
 
@@ -522,18 +515,25 @@
           return;
         }
 
-        const scrollEl = getScrollContainer();
-        const ratio = messageCache.length > 1 ? index / (messageCache.length - 1) : 0;
-        if (scrollEl === document.documentElement || scrollEl === document.scrollingElement) {
-          window.scrollTo({
-            top: ratio * ((document.documentElement.scrollHeight || document.body.scrollHeight) - window.innerHeight),
-            behavior: 'smooth'
-          });
+        // Not currently rendered (ChatGPT virtualizes long chats). The conversation-turn wrapper still exists
+        // even when the message content is virtualized out, so scroll to it; the content renders as it enters view.
+        const turnWrapper = target.turn ? document.querySelector(`[data-testid="conversation-turn-${target.turn}"]`) : null;
+        if (turnWrapper) {
+          try { turnWrapper.scrollIntoView({ block: 'center' }); } catch (e) {}
         } else {
-          scrollEl.scrollTo({
-            top: ratio * Math.max(0, scrollEl.scrollHeight - scrollEl.clientHeight),
-            behavior: 'smooth'
-          });
+          const scrollEl = getScrollContainer();
+          const ratio = messageCache.length > 1 ? index / (messageCache.length - 1) : 0;
+          if (scrollEl === document.documentElement || scrollEl === document.scrollingElement) {
+            window.scrollTo({
+              top: ratio * ((document.documentElement.scrollHeight || document.body.scrollHeight) - window.innerHeight),
+              behavior: 'smooth'
+            });
+          } else {
+            scrollEl.scrollTo({
+              top: ratio * Math.max(0, scrollEl.scrollHeight - scrollEl.clientHeight),
+              behavior: 'smooth'
+            });
+          }
         }
 
         let attempts = 0;
@@ -542,11 +542,11 @@
           const refreshed = messageCache.find((item) => item.id === target.id) || messageCache[index];
           if (refreshed?.el && document.contains(refreshed.el)) {
             flash(refreshed.el);
-          } else if (attempts++ < 5) {
-            setTimeout(tryJump, 350);
+          } else if (attempts++ < 6) {
+            setTimeout(tryJump, 320);
           }
         };
-        setTimeout(tryJump, 450);
+        setTimeout(tryJump, 400);
       }
 
       function refreshNavigator({ preserveActive = false } = {}) {
@@ -617,6 +617,7 @@
       function resetForRoute() {
         latestRouteKey = appInstance.getCurrentRouteKey();
         messageCache = [];
+        messageRegistry = new Map();
         activeIndex = -1;
         isSettling = true;
         resetSearchState();
