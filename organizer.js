@@ -398,6 +398,10 @@
           document.querySelectorAll(selector).forEach((anchor) => {
             if (!(anchor instanceof HTMLAnchorElement)) return;
             if (anchor.closest(`#${ORGANIZER_ID}`) || anchor.closest(`#${MENU_ID}`) || anchor.closest('#cn-panel')) return;
+            // Never latch onto anchors inside a modal dialog (e.g. ChatGPT's "Delete chat?" confirm). Its
+            // conversation links match the early [class*="conversation"] / [data-testid*="conversation"] selectors
+            // and would win first place, dragging the whole Folders module's mount point into the dialog.
+            if (anchor.closest('[role="dialog"], [role="alertdialog"], [aria-modal="true"]')) return;
             const href = anchor.getAttribute('href') || anchor.href;
             if (!isChatGPTConversationHref(href)) return;
             const title = getAnchorTitle(anchor);
@@ -929,6 +933,10 @@
         if (!mount?.sidebarRoot) return null;
 
         const parent = mount.scrollContainer || mount.mountParent || mount.listRoot || mount.sidebarRoot;
+        // Safety net: never mount/move the module into a modal dialog or overlay.
+        if (parent && parent.closest && parent.closest('[role="dialog"], [role="alertdialog"], [aria-modal="true"]')) {
+          return getOrganizerRoot();
+        }
         const insertionPoint = (mount.insertionPoint && parent.contains(mount.insertionPoint))
           ? mount.insertionPoint
           : (parent.firstElementChild || null);
