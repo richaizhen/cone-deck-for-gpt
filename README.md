@@ -2,34 +2,36 @@
 
 Search your prompts and uploads in a [ChatGPT](https://chatgpt.com/) conversation, then jump straight to them from the right side of the page.
 
-**[Download for Chrome (ZIP) · 下载插件][download]** · [Installation](#install-in-chrome) · [Updates](#update-an-existing-installation)
+**[Download for Chrome · 下载插件 (v2.0.12 ZIP)][download]** · [Installation](#install-in-chrome) · [Updates](#update-an-existing-installation) · [Releases][releases]
 
-The ZIP contains the latest code from `main`, ready to load in desktop Chrome. No build tools or separate installer are needed.
+The download is the standalone extension package for desktop Chrome. Extract it and load the folder in Chrome. No build tools are needed.
 
 <details>
 <summary>中文安装与更新说明</summary>
 
 **首次安装**
 
-1. [下载插件 ZIP][download]，解压后将 `cone-deck-for-gpt-main` 文件夹放在固定位置。无需编译，安装后请保留这个文件夹。
+1. 下载独立安装包 [`cone-deck-gpt-2.0.12.zip`][download]，解压到一个单独的文件夹。Chrome 会从这里读取插件，安装后请保留这个文件夹。
 2. 在电脑上的 Chrome 地址栏输入 `chrome://extensions/`，按回车。
 3. 打开右上角的**开发者模式**（Developer mode），点击左上角的**加载已解压的扩展程序**（Load unpacked）。
-4. 选择直接包含 `manifest.json` 的文件夹。如果解压后有两层同名文件夹，选里面那层。
+4. 选择直接包含 `manifest.json` 的文件夹。如果 Chrome 提示找不到清单文件，打开解压目录，找到 `manifest.json` 所在的那一层。
 5. 确认扩展列表中出现 **Cone Deck for GPT**。保存草稿后刷新 [ChatGPT](https://chatgpt.com/)，打开一条已有提问的对话。
 
 页面右侧会出现导航列表或一列圆点。点击圆点上方的按钮可展开列表。如果长对话里缺少早期提问，点击列表左下角的**加载全部**。
 
 **更新已有版本**
 
-1. 重新下载并解压 ZIP，把新文件夹里的内容复制到原安装文件夹，替换同名文件，保持原路径不变。
+1. [下载 2.0.12 安装包][download]并解压，把里面的文件复制到原安装文件夹，替换同名文件，保持原路径不变。如果用 Git 克隆了仓库，直接在仓库里拉取更新即可。
 2. 在 `chrome://extensions/` 找到 **Cone Deck for GPT**，点击卡片上的**重新加载**图标。这个按钮只会读取本地文件，不会自动下载更新。
 3. 保存草稿，刷新已打开的 ChatGPT 标签页。
+
+其他版本见 [GitHub Releases][releases]。在 **Assets** 中选择以 `cone-deck-gpt-` 开头的 ZIP。标为 **Source code** 的文件包含整个仓库的源码。
 
 </details>
 
 ## Install in Chrome
 
-1. **[Download the ZIP][download]** and extract it. Move the `cone-deck-for-gpt-main` folder somewhere you can keep it. Chrome reads the extension files from this folder.
+1. Download [`cone-deck-gpt-2.0.12.zip`][download] and extract it into its own folder. Keep the folder in place after installation. Chrome reads the extension files from it.
 2. Enter `chrome://extensions/` in Chrome's address bar and press **Enter**.
 3. Turn on **Developer mode** at the top right, then click **Load unpacked** at the top left.
 4. Select the extracted folder that directly contains `manifest.json`. If Chrome reports a missing manifest, open the folder and check for a second folder inside it.
@@ -39,13 +41,16 @@ Look for a list or a column of dots on the right. Click the button above the dot
 
 ## Update an existing installation
 
-1. [Download the latest ZIP][download] and extract it. Copy the contents of the new folder into the folder Chrome already uses, replacing the old files. If you installed from a Git clone, pull the latest changes instead.
+1. [Download version 2.0.12][download] and extract it. Copy the contents into the folder Chrome already uses, replacing the old files. If you installed from a Git clone, pull the latest changes instead.
 2. Open `chrome://extensions/` and click the **Reload** icon on the **Cone Deck for GPT** card.
 3. Save any drafts and refresh your open ChatGPT tabs.
 
 Keeping the same folder path preserves your local preferences. **Reload** reads the files on disk and does not download updates.
 
-[download]: https://github.com/richaizhen/cone-deck-for-gpt/archive/refs/heads/main.zip
+For other versions, open [Releases][releases] and choose the ZIP starting with `cone-deck-gpt-` under **Assets**. The **Source code** archives contain the full repository.
+
+[download]: https://github.com/richaizhen/cone-deck-for-gpt/releases/download/v2.0.12/cone-deck-gpt-2.0.12.zip
+[releases]: https://github.com/richaizhen/cone-deck-for-gpt/releases
 
 ## Navigate a conversation
 
