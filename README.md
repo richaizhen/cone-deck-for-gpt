@@ -1,15 +1,51 @@
 # Cone Deck for GPT
 
-Find your own prompts and uploads in the current [ChatGPT](https://chatgpt.com) conversation. Cone Deck is an independent Chrome extension by ConeLab. It has no affiliation with OpenAI.
+Search your prompts and uploads in a [ChatGPT](https://chatgpt.com/) conversation, then jump straight to them from the right side of the page.
 
-## Install or update
+**[Download for Chrome (ZIP) · 下载插件][download]** · [Installation](#install-in-chrome) · [Updates](#update-an-existing-installation)
 
-1. Extract the extension ZIP, or use this repository directly.
-2. Open `chrome://extensions` and enable **Developer mode**.
-3. Choose **Load unpacked** and select the directory containing `manifest.json`.
-4. Save any unsent drafts before refreshing ChatGPT tabs. The navigator appears on the right when a conversation contains a user message.
+The ZIP contains the latest code from `main`, ready to load in desktop Chrome. No build tools or separate installer are needed.
 
-If you already loaded this project from the same directory, click **Reload** on its extension card, then refresh ChatGPT. This keeps your local preferences. Version 2 removes the sidebar organizer. It leaves any previously saved organizer data untouched and has no controls for accessing it.
+<details>
+<summary>中文安装与更新说明</summary>
+
+**首次安装**
+
+1. [下载插件 ZIP][download]，解压后将 `cone-deck-for-gpt-main` 文件夹放在固定位置。无需编译，安装后请保留这个文件夹。
+2. 在电脑上的 Chrome 地址栏输入 `chrome://extensions/`，按回车。
+3. 打开右上角的**开发者模式**（Developer mode），点击左上角的**加载已解压的扩展程序**（Load unpacked）。
+4. 选择直接包含 `manifest.json` 的文件夹。如果解压后有两层同名文件夹，选里面那层。
+5. 确认扩展列表中出现 **Cone Deck for GPT**。保存草稿后刷新 [ChatGPT](https://chatgpt.com/)，打开一条已有提问的对话。
+
+页面右侧会出现导航列表或一列圆点。点击圆点上方的按钮可展开列表。如果长对话里缺少早期提问，点击列表左下角的**加载全部**。
+
+**更新已有版本**
+
+1. 重新下载并解压 ZIP，把新文件夹里的内容复制到原安装文件夹，替换同名文件，保持原路径不变。
+2. 在 `chrome://extensions/` 找到 **Cone Deck for GPT**，点击卡片上的**重新加载**图标。这个按钮只会读取本地文件，不会自动下载更新。
+3. 保存草稿，刷新已打开的 ChatGPT 标签页。
+
+</details>
+
+## Install in Chrome
+
+1. **[Download the ZIP][download]** and extract it. Move the `cone-deck-for-gpt-main` folder somewhere you can keep it. Chrome reads the extension files from this folder.
+2. Enter `chrome://extensions/` in Chrome's address bar and press **Enter**.
+3. Turn on **Developer mode** at the top right, then click **Load unpacked** at the top left.
+4. Select the extracted folder that directly contains `manifest.json`. If Chrome reports a missing manifest, open the folder and check for a second folder inside it.
+5. Check that **Cone Deck for GPT** appears on the Extensions page. Save any drafts, refresh [ChatGPT](https://chatgpt.com/), and open a conversation with at least one prompt.
+
+Look for a list or a column of dots on the right. Click the button above the dots to open the list. If earlier prompts are missing, click **Load all** at the bottom left.
+
+## Update an existing installation
+
+1. [Download the latest ZIP][download] and extract it. Copy the contents of the new folder into the folder Chrome already uses, replacing the old files. If you installed from a Git clone, pull the latest changes instead.
+2. Open `chrome://extensions/` and click the **Reload** icon on the **Cone Deck for GPT** card.
+3. Save any drafts and refresh your open ChatGPT tabs.
+
+Keeping the same folder path preserves your local preferences. **Reload** reads the files on disk and does not download updates.
+
+[download]: https://github.com/richaizhen/cone-deck-for-gpt/archive/refs/heads/main.zip
 
 ## Navigate a conversation
 
@@ -31,6 +67,9 @@ The navigator starts with the prompts and uploads that ChatGPT has rendered. Ope
 
 ChatGPT can remove offscreen messages again. The navigator keeps each collected prompt and upload in memory for the current chat. Selecting an entry can bring its section back into view. If ChatGPT cannot show the target, the navigator tries to return to the previous position.
 
+<details>
+<summary>How history loading works and when to retry</summary>
+
 On supported layouts the navigator checks whether the messages already on screen cover the end of the conversation without gaps. It can reuse that section even if ChatGPT later removes it from the page. While ChatGPT loads earlier messages, the navigator checks overlapping sections and gives uploads time to appear. If a long answer expands and pushes a message off screen, the navigator looks for that same message again.
 
 The navigator finishes early only when the sections cover the entire list and their entries, order and positions agree after returning to your reading position. On repeat clicks, it can recognize the previously verified first prompt and recheck every section on the way up. If it finds a gap or cannot verify the layout, it scans up and back down to check for missing prompts and uploads.
@@ -39,9 +78,13 @@ If ChatGPT still shows a loading indicator at the top, the navigator waits for m
 
 Keeping the view still does not change how quickly ChatGPT supplies older messages. Very slow or incomplete loads can leave gaps. Assistant replies remain in the conversation and are not included in the list.
 
+</details>
+
 ## Privacy
 
 The extension runs on `https://chatgpt.com/*` and `https://chat.openai.com/*`. Its only requested permission is `storage`. It uses `chrome.storage.local` for the theme and collapse preference. The message index stays in memory and resets when you change chats or reload. The extension sends no network requests and contains no analytics.
+
+Version 2 removes the sidebar organizer. It leaves any previously saved organizer data untouched and has no controls for accessing it.
 
 ## Development
 
@@ -67,5 +110,7 @@ node --test tests/navigation.test.cjs
 ```
 
 See [project status](docs/CURRENT_STATE.md) for verification coverage and remaining checks.
+
+Cone Deck is an independent Chrome extension by ConeLab. It has no affiliation with OpenAI.
 
 [MIT license](LICENSE) · [Icon credits](THIRD_PARTY_NOTICES.txt)
