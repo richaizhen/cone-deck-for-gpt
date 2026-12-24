@@ -1,9 +1,9 @@
 # 项目当前状态
 
-- 最后更新于 2026-12-24 05:43 PST（UTC−08:00）
+- 最后更新于 2026-12-24 05:46 PST（UTC−08:00）
 - 当前环境为 macOS 本地开发和用户 Chrome，Manifest V3，无需构建。用户已重载 2.0.12，在原长对话确认该版本生效并完成导航实测。
 - 代码仓库为 [richaizhen/cone-deck-for-gpt](https://github.com/richaizhen/cone-deck-for-gpt)，同步分支为 `main`。合并提交 `828ca0b` 保留了本地开发记录和 GitHub 初始提交。
-- [GitHub Releases v2.0.12](https://github.com/richaizhen/cone-deck-for-gpt/releases/tag/v2.0.12) 已公开发布，标签指向 `b87df34`。[README](../README.md) 中英文下载入口均直达独立安装包 [`cone-deck-gpt-2.0.12.zip`](https://github.com/richaizhen/cone-deck-for-gpt/releases/download/v2.0.12/cone-deck-gpt-2.0.12.zip)。解压后在 Chrome 加载直接包含 `manifest.json` 的文件夹。
+- [GitHub Releases v2.0.12](https://github.com/richaizhen/cone-deck-for-gpt/releases/tag/v2.0.12) 已公开发布，标签指向 `b87df34`。[README](../README.md) 中英文入口均直达 [最新版独立安装包](https://github.com/richaizhen/cone-deck-for-gpt/releases/latest/download/cone-deck-gpt.zip)。原有的 [2.0.12 专用链接](https://github.com/richaizhen/cone-deck-for-gpt/releases/download/v2.0.12/cone-deck-gpt-2.0.12.zip) 保留。
 - 本地 `dist/` 未纳入 Git，保留同版 ZIP、交互预览 `ui/preview.html` 和深浅色截图 `ui/toggle-{dark,light}.png`。
 - 未上架 Chrome 应用商店，无服务端部署或数据迁移。需要回退时，可停用当前版本，将本地 `dist/cone-deck-gpt-2.0.11.zip` 解压到单独目录加载。
 
@@ -17,11 +17,13 @@
 
 ## 当前进度与尚未完成事项
 
-2.0.12 已通过独立配置和用户 Chrome 原长对话验证。本次发布沿用已验证的安装包，只修改文档，未更改扩展功能或权限。首次加载仍不能稳定低于 3 秒。
+2.0.12 已通过独立配置和用户 Chrome 原长对话验证。当前 Release 已补充固定文件名的同版附件，未更改扩展功能或权限。首次加载仍不能稳定低于 3 秒。
 
 ## 下一步最小行动与外部阻塞
 
-已使用 2.0.12 的用户无需重装。README 直链固定到当前版本，下次发布时需同步更新版本号和附件链接。若继续提速，分别记录历史取回、消息渲染及恢复视图耗时，并核对条目标识和顺序。刷新标签页会重建内存索引。
+已使用 2.0.12 的用户无需重装。每次正式发布前，用新版文件生成独立包并以固定名称 `cone-deck-gpt.zip` 附到该版本，再将其设为 **Latest**。漏传或改名会使直链失效。发布后从 README 下载，核对清单版本和文件内容，详见[发布说明](../README.md#publishing-a-release)。无需逐版改 README。
+
+若继续提速，分别记录历史取回、消息渲染及恢复视图耗时，并核对条目标识和顺序。刷新标签页会重建内存索引。
 
 ## 待确认决定
 
@@ -38,7 +40,7 @@
 
 ## 最近验证结果
 
-- README 渲染后的 5 个下载链接均指向 Release 附件。公开下载返回 43,881 字节，和本地 ZIP 逐字节一致，包内 11 个文件与 `v2.0.12` 标签一致。SHA-256 为 `29f5c0307ddfa60372e91483188e9b85ab266699b4d866f1a81f1cba3e7659cd`。
+- README 的 5 个下载入口均使用同一个 `releases/latest/download/cone-deck-gpt.zip` 地址。实测最新版直链与 2.0.12 专用链接均返回 43,881 字节，与本地 ZIP 逐字节一致，包内 11 个文件与 `v2.0.12` 标签一致。SHA-256 为 `29f5c0307ddfa60372e91483188e9b85ab266699b4d866f1a81f1cba3e7659cd`。
 - 2.0.12 在用户 Chrome 英文界面、深色 ChatGPT 页面实测。两种状态的按钮均为 30 × 30 CSS 像素且坐标一致，默认灰色透明底，悬停提亮并显示圆角底。图标到首个圆点的留白约 13.6 像素，圆点中心间距 18 像素，符合定稿的比例。
 - 点击一次「加载全部」从 3 项补齐到 16 项，与原 16 项标识和顺序一致。页面计时 4.131 秒，恢复底部偏差 0 像素。单次耗时不代表稳定速度。
 - 逐项点击全部 16 个圆点和 16 条列表项，32 次均命中对应正文、文件或图片，选中项一致。目标初次定位在 108 像素处，图片复查偏差 1 像素。手动滚动时列表和圆点均跟随正文。
