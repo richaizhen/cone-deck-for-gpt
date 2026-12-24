@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Cone Deck for GPT",
-  "version": "1.0.0",
-  "description": "Navigate long chats, organize conversations into folders, and archive them with ease. Made by conelab.ai.",
+  "version": "2.0.12",
+  "description": "Search your prompts and jump to messages and uploads in the current ChatGPT conversation.",
   "permissions": [
     "storage"
   ],
@@ -14,8 +14,9 @@
       ],
       "js": [
         "content.js",
-        "navigator.js",
-        "organizer.js"
+        "panel.js",
+        "history.js",
+        "navigator.js"
       ],
       "css": [
         "panel.css"

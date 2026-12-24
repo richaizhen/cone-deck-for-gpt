@@ -10,3 +10,6 @@
 # Logs / temp
 *.log
 node_modules/
+
+# Local extension packages
+dist/
